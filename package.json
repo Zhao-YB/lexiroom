@@ -1,6 +1,6 @@
 {
   "name": "lexiroom",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Learn English in an interactive 3D living room. 在三维生活场景中学习英语，自定义物体词条。",
   "license": "MIT",
@@ -11,7 +11,7 @@
   "bugs": { "url": "https://github.com/Zhao-YB/lexiroom/issues" },
   "scripts": {
     "start": "node serve.mjs",
-    "check": "node --check serve.mjs && node --check dist/app.js && node --check dist/room.js",
-    "test": "node scripts/smoke.mjs"
+    "check": "node --check serve.mjs && node --check dist/app.js && node --check dist/experience.js && node --check dist/room.js && node --check dist/vocabulary.js",
+    "test": "node --test tests/vocabulary.test.mjs && node scripts/smoke.mjs"
   }
 }

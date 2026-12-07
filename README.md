@@ -16,7 +16,21 @@
 - 找物挑战、已掌握标记、词库搜索、JSON 导入导出。
 - 浏览器本地保存词库和进度，无需账号或后端数据库。
 
-当前版本为 **v0.1.0 交互原型**，包含一个程序建模客厅、17 类物体和 23 个默认词条。画面采用材质、光影和圆角家具，偏写实插画风格；暂不支持上传模型、多人协作或云同步。
+当前版本为 **v0.2.0 交互原型**，包含朋友的客厅、自助洗衣房、花园婚礼三个空间，26 类可绑定物体或情境，29 个默认词条。画面采用材质、光影和圆角家具，偏写实插画风格；暂不支持上传模型、多人协作或云同步。
+
+### 《老友记》情境词组
+
+| 词条 | 学习场景 | 可体验的画面或动作 |
+| --- | --- | --- |
+| altar | 花园婚礼 | 沿花径走近婚礼圣坛，理解 at the altar |
+| madcap | 朋友的客厅 | 人物突然蹦跳、挥手，呈现胡闹而夸张的舞步 |
+| nibbley / nibble | 朋友的客厅 | 饼干出现小缺口，联想小口啃食 |
+| detergent | 自助洗衣房 | 把洗衣液倒入洗衣机，滚筒开始转动 |
+| crooked | 朋友的客厅 | 观察挂歪的画，再摆正，对比 crooked 与 straight |
+
+`nibbley` 保留用户截图中的对白拼写，并在词条内标明为口语化构词；另附常用动词 `nibble`。`madcap` 采用古怪疯狂、胡闹的含义。用户提供的原句收在词条的可展开面板中。
+
+词义参考：[madcap](https://dictionary.cambridge.org/us/dictionary/english/madcap)、[nibble](https://dictionary.cambridge.org/us/dictionary/english/nibble)、[crooked](https://www.oxfordlearnersdictionaries.co.uk/definition/english/crooked)。场景例句由本项目编写。
 
 ## 本地运行
 
@@ -39,7 +53,7 @@ npm start
 3. 保存后，点击对应物体即可找到新词；同一物体可以绑定多个词。
 4. 在「词库」中导出 JSON 备份，也可以将备份导入另一个浏览器。导入会合并词条。
 
-数据存储在当前域名、当前浏览器的 `localStorage`，键名为 `lexiroom-v1`。换浏览器、换站点或清除站点数据前，请先导出。Git 只管理代码和默认词条，不包含你的个人词库。
+数据存储在当前域名、当前浏览器的 `localStorage`，键名为 `lexiroom-v1`。换浏览器、换站点或清除站点数据前，请先导出。Git 只管理代码和默认词条，不包含你的个人词库。v0.1.0 的旧词库会自动补上本次新增词，保留已有编辑和进度；之后删除的新词不会在刷新时复活。
 
 ## 项目结构
 
@@ -48,14 +62,17 @@ dist/
   index.html          页面与表单
   style.css           界面及响应式布局
   room.js             Three.js 场景、模型、镜头、拾取和动作
-  app.js              默认词库、词条编辑、挑战、本地存储
+  app.js              兼容入口
+  experience.js       场景切换、词条编辑、挑战、本地存储
+  vocabulary.js       场景目录、默认词库及升级逻辑
+  scenes.css          多场景界面与词条情境面板
   vendor/             固定版本 Three.js 及其许可证
 scripts/smoke.mjs     静态站点 HTTP 冒烟检查
 serve.mjs             本地静态服务器（仅监听 127.0.0.1）
 .github/workflows/    GitHub Actions 自动检查
 ```
 
-直接修改 `dist/app.js` 中的 `seed` 可以调整默认词库；新增场景物体可从 `dist/room.js` 的 `register()` 入手。用户已经保存的本地词库优先于默认词库，新增默认词条不会覆盖其本地数据。
+直接修改 `dist/vocabulary.js` 中的 `SEED_WORDS` 可以调整默认词库；新增物体要同步更新 `OBJECTS`，并在 `dist/room.js` 调用 `register()`。增加默认词时为词条设置新的 `introduced` 版本，同时递增 `CATALOG_VERSION`，即可补充到旧词库而不覆盖已有数据。
 
 ## 检查与部署
 
@@ -72,7 +89,7 @@ GitHub Actions 在提交和 Pull Request 时自动检查 JavaScript 语法，并
 
 ## 版本管理
 
-`main` 为主分支，功能修改使用独立分支和 Pull Request；版本以 Git 标签记录。首个版本为 `v0.1.0`，后续变化记录在 [CHANGELOG.md](CHANGELOG.md)。具体操作见 [贡献说明](CONTRIBUTING.md)。
+`main` 为主分支，功能修改使用独立分支和 Pull Request；版本以 Git 标签记录。当前版本为 `v0.2.0`，变化记录在 [CHANGELOG.md](CHANGELOG.md)。具体操作见 [贡献说明](CONTRIBUTING.md)。
 
 ## 开源许可与第三方资源
 

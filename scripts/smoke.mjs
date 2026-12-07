@@ -18,9 +18,12 @@ try {
   await started;
   for (const [route, type, expected] of [
     ['/', 'text/html', 'id="scene"'],
-    ['/app.js', 'text/javascript', 'createRoom'],
+    ['/app.js', 'text/javascript', 'experience.js'],
+    ['/experience.js', 'text/javascript', 'createRoom'],
+    ['/vocabulary.js', 'text/javascript', 'friends-altar'],
     ['/room.js', 'text/javascript', 'WebGLRenderer'],
     ['/style.css', 'text/css', '.word-card'],
+    ['/scenes.css', 'text/css', '.scene-chooser'],
     ['/vendor/three.module.js', 'text/javascript', 'REVISION'],
     ['/icon.svg', 'image/svg+xml', '<svg'],
   ]) {
