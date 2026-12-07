@@ -1,1 +1,17 @@
-{"name":"lexiroom","version":"0.1.0","private":true,"type":"module","scripts":{"start":"node serve.mjs","check":"node --check dist/app.js && node --check dist/room.js"}}
+{
+  "name": "lexiroom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Learn English in an interactive 3D living room. 在三维生活场景中学习英语，自定义物体词条。",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "repository": { "type": "git", "url": "https://github.com/Zhao-YB/lexiroom.git" },
+  "homepage": "https://lexiroom-english-space-zhao.limitlessazure64.chatgpt.site/",
+  "bugs": { "url": "https://github.com/Zhao-YB/lexiroom/issues" },
+  "scripts": {
+    "start": "node serve.mjs",
+    "check": "node --check serve.mjs && node --check dist/app.js && node --check dist/room.js",
+    "test": "node scripts/smoke.mjs"
+  }
+}
