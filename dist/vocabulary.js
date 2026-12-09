@@ -1,15 +1,17 @@
-export const CATALOG_VERSION = 2;
+import {EXTRA_SCENES,EXTRA_OBJECTS} from './scene-catalog.js';
+export const CATALOG_VERSION = 3;
 export const SCENES = {
   living: { name: '朋友的客厅', en: 'The living room', eyebrow: 'WORDS FROM EVERYDAY MOMENTS', title: ['把一句对白，', '变成眼前的画面。'], description: '啃一口饼干，摆正挂画，看看夸张的舞步。' },
   laundry: { name: '自助洗衣房', en: 'The laundry room', eyebrow: 'A FRESH START', title: ['把洗衣服，', '变成一次英语练习。'], description: '找到洗衣液，倒入洗衣机，启动一轮洗涤。' },
   garden: { name: '花园婚礼', en: 'The wedding garden', eyebrow: 'A MOMENT TO REMEMBER', title: ['沿着花径，', '走到婚礼的圣坛。'], description: '把 altar 和婚礼仪式的位置、画面联系起来。' },
+  ...EXTRA_SCENES,
 };
-export const OBJECTS = Object.fromEntries([
+export const OBJECTS = {...EXTRA_OBJECTS,...Object.fromEntries([
   ['sofa','沙发'],['cushion','抱枕'],['table','茶几'],['mug','咖啡杯'],['book','书'],['lamp','落地灯'],['plant','绿植'],['window','窗户'],['curtain','窗帘'],['chair','扶手椅'],['rug','地毯'],['shelf','书架'],['vase','花瓶'],['picture','挂歪的画'],['door','门'],['clock','时钟'],['tray','托盘'],['cookie','小口啃饼干'],['dancer','夸张的舞步'],
 ].map(([id,label])=>[id,{label,scene:'living'}]).concat([
   ['detergent',{label:'洗衣液',scene:'laundry'}],['washer',{label:'滚筒洗衣机',scene:'laundry'}],['basket',{label:'洗衣篮',scene:'laundry'}],
   ['altar',{label:'婚礼圣坛',scene:'garden'}],['bouquet',{label:'花束',scene:'garden'}],['aisle',{label:'婚礼花径',scene:'garden'}],['bench',{label:'宾客长椅',scene:'garden'}],
-]));
+]))};
 const original = [
  ['sofa','sofa','沙发','n.','/ˈsəʊfə/','Sit on the sofa and relax.','坐在沙发上，放松一下。'],
  ['sofa','sit','坐；坐下','v.','/sɪt/','Please sit down.','请坐下。'],
@@ -49,6 +51,6 @@ export function validWords(data) {
 export function loadVocabulary(saved) {
   if(!saved||!validWords(saved.words))return {words:SEED_WORDS.map(w=>({...w})),learned:[],catalogVersion:CATALOG_VERSION};
   const words=saved.words.map(w=>({...w}));const previous=Number.isInteger(saved.catalogVersion)?saved.catalogVersion:1;
-  for(const addition of SEED_WORDS){if(addition.introduced>previous&&!words.some(w=>w.id===addition.id||w.object===addition.object&&w.en.toLowerCase()===addition.en.toLowerCase()))words.push({...addition});}
+  for(const addition of SEED_WORDS){if(addition.introduced>previous&&!words.some(w=>w.id===addition.id||w.object===addition.object&&w.en.toLowerCase()===addition.en.toLowerCase()&&(!addition.sense||w.sense===addition.sense||w.zh===addition.zh)))words.push({...addition});}
   return {words,learned:(Array.isArray(saved.learned)?saved.learned:[]).filter(id=>words.some(w=>w.id===id)),catalogVersion:CATALOG_VERSION};
 }

@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import {OBJECTS} from './vocabulary.js';
+import {OBJECTS,SCENES} from './vocabulary.js';
+import {populateStudyScenes} from './study-scenes.js';
 
 export function createRoom(container, callbacks={}) {
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -10,7 +11,7 @@ export function createRoom(container, callbacks={}) {
  const scene=new THREE.Scene();scene.background=new THREE.Color('#e8ece5');scene.fog=new THREE.Fog('#e8ece5',24,47);
  const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.08,100);
  const target=new THREE.Vector3(0,1,-.9);let yaw=.51,pitch=.34,distance=13.9;
- const objects={},animations=[],worlds={living:new THREE.Group(),laundry:new THREE.Group(),garden:new THREE.Group()};
+ const objects={},animations=[],worlds=Object.fromEntries(Object.keys(SCENES).map(id=>[id,new THREE.Group()]));
  for(const root of Object.values(worlds))scene.add(root);
  const world=worlds.living;let activeScene='living',washUntil=0;
  let seed=44;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -115,6 +116,7 @@ export function createRoom(container, callbacks={}) {
  const bouquet=group(gardenWorld);bouquet.position.set(1.95,0,-2.4);cyl(.24,.17,.6,ceramic,bouquet,0,.39,0);for(let i=0;i<12;i++){const a=i*2.4,r=.1+(i%3)*.06;flower(bouquet,Math.cos(a)*r,.9+rnd()*.22,Math.sin(a)*r,1.15);}register('bouquet',bouquet,'花束',[1.95,1.35,-2.4]);
  const benches=group(gardenWorld);for(const x of [-2.55,2.55])for(const z of [.5,2.05]){box(1.9,.11,.68,oak,benches,x,.57,z);box(1.9,.46,.09,oak,benches,x,.99,z-.3);for(const dx of [-.7,.7])box(.10,.51,.55,walnut,benches,x+dx,.29,z);}register('bench',benches,'宾客长椅',[2.55,1.1,2.05]);
  for(const side of [-1,1])for(let i=0;i<7;i++){const x=side*(3.8+rnd()*.5),z=-3.5+i*1.1;sphere(.43,.7,.44,leafMats[i%4],gardenWorld,x,.5,z);if(i%2===0)flower(gardenWorld,x,.95,z,1.3);}
+ populateStudyScenes({worlds,group,box,cyl,sphere,round,rod,mat,oak,walnut,ceramic,plaster,sign,register});
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(-3,-3);let hovered=null,drag=null,dragging=false,frame=0,labelsVisible=true,paused=false,lastTime=performance.now();const keys=new Set();
  const el=renderer.domElement;
  function idOf(o){while(o){if(o.userData.objectId)return o.userData.objectId;o=o.parent;}return null;}

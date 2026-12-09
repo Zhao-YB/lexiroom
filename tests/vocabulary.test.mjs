@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CATALOG_VERSION,OBJECTS,SCENES,SEED_WORDS,loadVocabulary,validWords} from '../dist/vocabulary.js';
-
 test('all screenshot words have scenes, context and the user-provided source sentence',()=>{
  for(const word of ['altar','madcap','nibbley','detergent','crooked']){const entry=SEED_WORDS.find(w=>w.en===word);assert.ok(entry,word);assert.ok(SCENES[OBJECTS[entry.object].scene]);assert.ok(entry.context);assert.ok(entry.sourceExample);}
  assert.equal(OBJECTS[SEED_WORDS.find(w=>w.en==='altar').object].scene,'garden');
@@ -35,3 +34,6 @@ test('export/import retains context metadata, and rejects unknown objects or mal
  assert.ok(!validWords([{id:'bad',object:'sofa',en:'word',zh:'词',note:{html:'bad'}}]));
  assert.ok(!validWords([SEED_WORDS[0],SEED_WORDS[0]]));
 });
+
+import {preparePersonalWords} from '../dist/personal-import.js';
+test('private imports keep separate meanings and use only registered scene objects',()=>{const rows=[{en:'bright',zh:'明亮的',sourceExample:'A bright room.'},{en:'bright',zh:'聪明的',sourceExample:'A bright student.'},{en:'bright',zh:'聪明的'}];const imported=preparePersonalWords(rows);assert.equal(imported.length,2);assert.notEqual(imported[0].id,imported[1].id);assert.ok(validWords(imported));assert.equal(Object.keys(SCENES).length,8);assert.equal(SEED_WORDS.length,29);});
