@@ -4,9 +4,7 @@ chcp 65001 >nul
 title Lexiroom English Room
 cd /d "%~dp0"
 if errorlevel 1 goto failed
-set "LEXIROOM_NODE=%ProgramFiles%
-odejs
-ode.exe"
+set "LEXIROOM_NODE=%ProgramFiles%\nodejs\node.exe"
 if not exist "%LEXIROOM_NODE%" set "LEXIROOM_NODE=node"
 "%LEXIROOM_NODE%" serve.mjs --open
 if errorlevel 1 goto failed
