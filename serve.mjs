@@ -25,6 +25,6 @@ export function createLocalServer({wordbookPath=defaultWorkbook}={}){
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const port=Number(process.env.PORT||8790),url='http://localhost:'+port;
- const open=()=>{if(process.argv.includes('--open')&&process.platform==='win32')spawn('cmd.exe',['/c','start','',url],{windowsHide:true,stdio:'ignore'}).unref();};
+ const open=async()=>{if(!process.argv.includes('--open')||process.platform!=='win32')return;try{await new Promise((resolve,reject)=>{const browser=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',"Start-Process -FilePath '"+url+"'"],{windowsHide:true,stdio:'ignore'});browser.once('error',reject);browser.once('exit',code=>code===0?resolve():reject(Error('浏览器启动失败，代码 '+code)));});console.log('已打开浏览器；若未显示，请手动访问 '+url);}catch(error){console.error(error.message+'。请手动打开 '+url);process.exitCode=1;}};
  createLocalServer().listen(port,'127.0.0.1',()=>{console.log('Lexiroom: '+url);open();}).on('error',error=>{if(error.code==='EADDRINUSE'&&process.argv.includes('--open')){console.log('本地服务已在运行：'+url);open();}else{console.error(error.message);process.exitCode=1;}});
 }
