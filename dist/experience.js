@@ -31,6 +31,10 @@ function showWord(w,autoplay=false){room.clearPreview();changeScene(OBJECTS[w.ob
  $('word-tabs').replaceChildren();for(const item of words.filter(x=>x.object===w.object)){const b=make('button','word-tab'+(item.id===w.id?' active':''),item.en);b.onclick=()=>showWord(item,true);$('word-tabs').append(b);}updateLearnButton();
  const interaction=describeWordInteraction(w);$('act').hidden=false;$('act').textContent=(interaction.kind==='gesture'||interaction.kind==='action'?'播放：':'查看：')+interaction.label;document.querySelector('.intro').style.opacity=innerWidth<650?'0':'.4';if(autoplay)playWord(w);}
 function playWord(w){const result=room.action(w);if(result)toast(result);}
+$('locate-object').onclick=()=>{
+ const word=words.find(w=>w.id===selected);
+ if(word)room.focus(word.object);
+};
 function updateLearnButton(){$('learn').textContent=learned.has(selected)?'✓ 已掌握 · 点击撤销':'＋ 标记已掌握';}
 function updateProgress(){const current=sceneWords(),count=current.filter(w=>learned.has(w.id)).length;$('total-count').textContent=current.length;$('progress-total').textContent=current.length;$('learned-count').textContent=count;$('progress-fill').style.width=(current.length?count/current.length*100:0)+'%';}
 function closeCard(){room?.clearPreview();$('word-card').hidden=true;document.querySelector('.intro').style.opacity='1';selected=null;}

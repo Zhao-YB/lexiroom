@@ -16,10 +16,11 @@ const gestures = [
 const actions = {
  'lamp:turn on':'开关灯','mug:drink':'举杯喝水','book:read':'翻开书阅读',
  'door:open':'推开门','picture:crooked':'对比歪斜与摆正','cookie:nibble':'啃一小口饼干',
- 'detergent:detergent':'倒入洗衣液','altar:altar':'走近婚礼圣坛',
+ 'detergent:detergent':'倒入洗衣液',
  'washer:wash':'启动洗衣机','washer:washing machine':'观察滚筒转动',
 };
 const details = {
+ 'altar:altar':['婚礼圣坛',[.5,.58,.5]],
  'living-glass:coaster':['杯底下的杯垫',[.5,.08,.5]],
  'living-glass:condensation':['冰杯外壁的冷凝水珠',[.86,.65,.52]],
  'living-glass:flaw':['检查杯子的边缘',[.5,.96,.5]],

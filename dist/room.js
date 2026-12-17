@@ -132,16 +132,30 @@ export function createRoom(container, callbacks={}) {
  function clearPreview(){for(const animation of animations)animation.update(1);animations.length=0;washUntil=0;previewCard=null;for(const item of [...previewLayer.children]){item.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});previewLayer.remove(item);}}
  function reset(){clearPreview();target.set(0,1,activeScene==='living'?-.9:0);yaw=activeScene==='garden'?.25:.51;pitch=.34;distance=(activeScene==='laundry'?11.5:14)+(innerWidth<650?3:0);}
  function setScene(id){if(!worlds[id])return;activeScene=id;for(const[key,g]of Object.entries(worlds))g.visible=key===id;keys.clear();clearPreview();detergent.position.set(1.75,2.18,-.89);detergent.rotation.set(0,0,0);pouring.visible=false;dancer.position.y=0;dancer.rotation.set(0,0,0);leftArm.rotation.z=rightArm.rotation.z=0;mug.position.y=.96;mug.rotation.z=0;cookie.position.y=.975;cookie.rotation.z=0;washUntil=0;hovered=null;callbacks.hover?.(null);scene.background.set(id==='garden'?'#e4ebdf':'#e8ece5');reset();}
- function focus(id){const o=objects[id];if(!o)return;if(activeScene!==o.scene)setScene(o.scene);target.copy(o.point);target.y=Math.max(.9,target.y);if(id==='detergent')target.y=2.2;distance=id==='picture'?6:7;pitch=.23;yaw=id==='picture'?.9:.45;if(innerWidth<650)target.addScaledVector(new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),.9);}
+ function focus(id){
+  const object=objects[id];
+  if(!object)return;
+  if(activeScene!==object.scene)setScene(object.scene);
+  target.copy(object.point);
+  target.y=id==='detergent'?2.2:Math.max(.9,target.y);
+  distance=id==='picture'?6:7;
+  pitch=.23;
+  yaw=id==='picture'?.9:.45;
+  if(id==='altar'){
+   target.set(0,1.15,-2.25);
+   distance=5.2;
+   yaw=.02;
+   pitch=.17;
+  }
+  if(innerWidth<650)target.addScaledVector(new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),.9);
+ }
  function objectAction(id){
   if(id==='picture'){const from=picture.rotation.x,to=Math.abs(from)>.05?0:.19;animations.push({start:performance.now(),duration:700,update:t=>picture.rotation.x=THREE.MathUtils.lerp(from,to,t)});return to?'crooked · 画又挂歪了':'straight · 画已经摆正';}
   if(id==='cookie'){const bitten=!bittenCookie.visible;wholeCookie.visible=!bitten;bittenCookie.visible=bitten;animations.push({start:performance.now(),duration:1100,update:t=>{cookie.position.y=.975+Math.sin(t*Math.PI)*.35;cookie.rotation.z=Math.sin(t*Math.PI)*.15;}});return 'nibble · 小口啃饼干';}
   if(id==='detergent'){animations.push({start:performance.now(),duration:2800,update:t=>{const k=Math.sin(t*Math.PI);detergent.position.set(1.75-2.75*k,2.18+.35*k,-.89+1.12*k);detergent.rotation.z=.95*k;pouring.visible=t>.32&&t<.68;if(t===1)pouring.visible=false;}});washUntil=performance.now()+7000;return 'pour detergent · 倒入洗衣液';}
   if(id==='washer'){washUntil=performance.now()+7000;return 'wash · 洗衣机开始转动';}
-  if(id==='altar'){target.set(0,1.15,-2.25);distance=5.2;yaw=.02;pitch=.17;return 'at the altar · 站在婚礼圣坛前';}
   if(id==='lamp'){const on=lampLight.intensity===0;lampLight.intensity=on?7:0;shade.emissiveIntensity=on?1.1:.16;return on?'turn on · 打开灯':'turn off · 关灯';}if(id==='door'){const from=doorPivot.rotation.y,next=from>0?0:1.12;animations.push({start:performance.now(),duration:700,update:t=>{doorPivot.rotation.y=THREE.MathUtils.lerp(from,next,t);}});return next?'open · 打开门':'close · 关门';}if(id==='mug'){animations.push({start:performance.now(),duration:1500,update:t=>{mug.position.y=.96+Math.sin(t*Math.PI)*.65;mug.rotation.z=-Math.sin(t*Math.PI)*.2;}});return 'drink · 喝';}if(id==='book'){const from=cover.rotation.z,to=from<-.2?0:-2.3;animations.push({start:performance.now(),duration:650,update:t=>cover.rotation.z=THREE.MathUtils.lerp(from,to,t)});return to?'read · 翻开书阅读':'close · 合上书';}return '';}
  function gesture(effect){
-  target.y=1;distance=innerWidth<650?5.9:4.7;
   const bits=[];const paper=effect==='papers'||effect==='mess', air=effect==='nose'||effect==='mouth', impact=effect==='impact', obstacle=effect==='sidestep';
   if(paper||air||impact||obstacle)for(let i=0;i<(paper?8:air?3:1);i++){
    const material=new THREE.MeshBasicMaterial({color:paper?['#b76f4f','#e8ca7c','#73947f'][i%3]:'#a56239',transparent:!paper});
@@ -160,12 +174,18 @@ export function createRoom(container, callbacks={}) {
   }});
  }
  function action(word){
-  if(!word||!objects[word.object])return '';
-  clearPreview();focus(word.object);const interaction=describeWordInteraction(word);
+  const object=objects[word?.object];
+  if(!object||object.scene!==activeScene)return '';
+  clearPreview();
+  const interaction=describeWordInteraction(word);
   if(interaction.kind==='gesture'){gesture(interaction.effect);return word.en+' · '+interaction.label;}
   if(interaction.kind==='action')return objectAction(word.object);
-  const bounds=new THREE.Box3().setFromObject(objects[word.object].group);const point=bounds.getCenter(new THREE.Vector3());
-  if(interaction.point){const size=bounds.getSize(new THREE.Vector3());point.set(...interaction.point.map((v,i)=>bounds.min.getComponent(i)+size.getComponent(i)*v));target.copy(point);target.y=Math.max(.45,target.y);distance=innerWidth<650?5.3:4.1;}
+  const bounds=new THREE.Box3().setFromObject(object.group);
+  const point=bounds.getCenter(new THREE.Vector3());
+  if(interaction.point){
+   const size=bounds.getSize(new THREE.Vector3());
+   point.set(...interaction.point.map((fraction,axis)=>bounds.min.getComponent(axis)+size.getComponent(axis)*fraction));
+  }
   const ring=new THREE.Mesh(new THREE.TorusGeometry(interaction.point ? .12 : .26,.018,8,36),new THREE.MeshBasicMaterial({color:'#a36237',transparent:true}));previewLayer.add(ring);ring.position.copy(point);ring.position.z+=.13;
   const title=String(word.en).slice(0,38),caption=String(interaction.kind==='card'?word.zh:interaction.label).slice(0,24);
   previewCard=sign(title+'\n'+caption,1.7,.59,previewLayer,point.x,point.y+.57,point.z+.34);previewCard.castShadow=false;previewCard.receiveShadow=false;
