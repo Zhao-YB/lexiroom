@@ -14,7 +14,7 @@ export function createRoom(container, callbacks={}) {
  const target=new THREE.Vector3(0,1,-.9);let yaw=.51,pitch=.34,distance=13.9;
  const objects={},animations=[],worlds=Object.fromEntries(Object.keys(SCENES).map(id=>[id,new THREE.Group()]));
  for(const root of Object.values(worlds))scene.add(root);
- const previewLayer=new THREE.Group();scene.add(previewLayer);let previewCard=null;
+ const previewLayer=new THREE.Group();scene.add(previewLayer);let previewMarker=null;
  const world=worlds.living;let activeScene='living',washUntil=0;
  let seed=44;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  function texture(type){const c=document.createElement('canvas');c.width=c.height=512;const cx=c.getContext('2d');
@@ -129,7 +129,7 @@ export function createRoom(container, callbacks={}) {
  el.addEventListener('pointerup',e=>{if(drag&&!dragging){callbacks.select?.(hit(e.clientX,e.clientY));}drag=null;dragging=false;});el.addEventListener('pointercancel',()=>{drag=null;dragging=false;});el.addEventListener('pointerleave',e=>setHover(null,e));
  el.addEventListener('wheel',e=>{e.preventDefault();distance=THREE.MathUtils.clamp(distance+e.deltaY*.008,3,19);},{passive:false});
  addEventListener('keydown',e=>{if(/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)||document.querySelector('dialog[open]'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){keys.add(e.code);e.preventDefault();}});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
- function clearPreview(){for(const animation of animations)animation.update(1);animations.length=0;washUntil=0;previewCard=null;for(const item of [...previewLayer.children]){item.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});previewLayer.remove(item);}}
+ function clearPreview(){for(const animation of animations)animation.update(1);animations.length=0;washUntil=0;previewMarker=null;for(const item of [...previewLayer.children]){item.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});previewLayer.remove(item);}}
  function reset(){clearPreview();target.set(0,1,activeScene==='living'?-.9:0);yaw=activeScene==='garden'?.25:.51;pitch=.34;distance=(activeScene==='laundry'?11.5:14)+(innerWidth<650?3:0);}
  function setScene(id){if(!worlds[id])return;activeScene=id;for(const[key,g]of Object.entries(worlds))g.visible=key===id;keys.clear();clearPreview();detergent.position.set(1.75,2.18,-.89);detergent.rotation.set(0,0,0);pouring.visible=false;dancer.position.y=0;dancer.rotation.set(0,0,0);leftArm.rotation.z=rightArm.rotation.z=0;mug.position.y=.96;mug.rotation.z=0;cookie.position.y=.975;cookie.rotation.z=0;washUntil=0;hovered=null;callbacks.hover?.(null);scene.background.set(id==='garden'?'#e4ebdf':'#e8ece5');reset();}
  function focus(id){
@@ -178,6 +178,7 @@ export function createRoom(container, callbacks={}) {
   if(!object||object.scene!==activeScene)return '';
   clearPreview();
   const interaction=describeWordInteraction(word);
+  if(interaction.kind==='context')return '';
   if(interaction.kind==='gesture'){gesture(interaction.effect);return word.en+' · '+interaction.label;}
   if(interaction.kind==='action')return objectAction(word.object);
   const bounds=new THREE.Box3().setFromObject(object.group);
@@ -186,13 +187,18 @@ export function createRoom(container, callbacks={}) {
    const size=bounds.getSize(new THREE.Vector3());
    point.set(...interaction.point.map((fraction,axis)=>bounds.min.getComponent(axis)+size.getComponent(axis)*fraction));
   }
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(interaction.point ? .12 : .26,.018,8,36),new THREE.MeshBasicMaterial({color:'#a36237',transparent:true}));previewLayer.add(ring);ring.position.copy(point);ring.position.z+=.13;
-  const title=String(word.en).slice(0,38),caption=String(interaction.kind==='card'?word.zh:interaction.label).slice(0,24);
-  previewCard=sign(title+'\n'+caption,1.7,.59,previewLayer,point.x,point.y+.57,point.z+.34);previewCard.castShadow=false;previewCard.receiveShadow=false;
-  animations.push({start:performance.now(),duration:1300,update:t=>{ring.scale.setScalar(1+.25*Math.sin(t*Math.PI*4));ring.material.opacity=.82;}});
+  const ring=new THREE.Mesh(
+   new THREE.TorusGeometry(interaction.point ? .09 : .13,.012,8,32),
+   new THREE.MeshBasicMaterial({color:'#a36237',depthTest:false,depthWrite:false,transparent:true,opacity:.82}),
+  );
+  ring.position.copy(point);
+  previewLayer.add(ring);
+  previewMarker=ring;
+  animations.push({start:performance.now(),duration:1000,update:t=>{ring.scale.setScalar(1+.16*Math.sin(t*Math.PI*2));}});
   return word.en+' · '+interaction.label;
  }
- function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastTime)/1000,.04);lastTime=now;if(document.hidden)return;paused=!!document.querySelector('dialog[open]');if(paused)keys.clear();const fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(keys.has('KeyW')||keys.has('ArrowUp'))target.addScaledVector(fw,dt*2.3);if(keys.has('KeyS')||keys.has('ArrowDown'))target.addScaledVector(fw,-dt*2.3);if(keys.has('KeyA')||keys.has('ArrowLeft'))target.addScaledVector(side,-dt*2.3);if(keys.has('KeyD')||keys.has('ArrowRight'))target.addScaledVector(side,dt*2.3);target.x=THREE.MathUtils.clamp(target.x,-4,4);target.z=THREE.MathUtils.clamp(target.z,-3.5,4);camera.position.set(target.x+Math.sin(yaw)*distance*Math.cos(pitch),target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*distance*Math.cos(pitch));camera.lookAt(target);if(previewCard)previewCard.quaternion.copy(camera.quaternion);
+ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastTime)/1000,.04);lastTime=now;if(document.hidden)return;paused=!!document.querySelector('dialog[open]');if(paused)keys.clear();const fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));if(keys.has('KeyW')||keys.has('ArrowUp'))target.addScaledVector(fw,dt*2.3);if(keys.has('KeyS')||keys.has('ArrowDown'))target.addScaledVector(fw,-dt*2.3);if(keys.has('KeyA')||keys.has('ArrowLeft'))target.addScaledVector(side,-dt*2.3);if(keys.has('KeyD')||keys.has('ArrowRight'))target.addScaledVector(side,dt*2.3);target.x=THREE.MathUtils.clamp(target.x,-4,4);target.z=THREE.MathUtils.clamp(target.z,-3.5,4);camera.position.set(target.x+Math.sin(yaw)*distance*Math.cos(pitch),target.y+Math.sin(pitch)*distance,target.z+Math.cos(yaw)*distance*Math.cos(pitch));camera.lookAt(target);
+  if(previewMarker)previewMarker.quaternion.copy(camera.quaternion);
   for(let i=animations.length-1;i>=0;i--){const a=animations[i],t=Math.min((now-a.start)/a.duration,1);a.update(t*t*(3-2*t));if(t===1)animations.splice(i,1);}
   if(now<washUntil)laundryDrum.rotation.z+=dt*3.5;
   renderer.render(scene,camera);if(frame++%3===0){const projected={};for(const [id,o]of Object.entries(objects)){const p=o.point.clone().project(camera);projected[id]={x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,visible:o.scene===activeScene&&p.z>-1&&p.z<1&&Math.abs(p.x)<.95&&Math.abs(p.y)<.9};}callbacks.frame?.(projected,labelsVisible);}

@@ -6,6 +6,7 @@
 .word-card .card-top{position:sticky;top:-23px;z-index:2;background:#fafbf8fa;padding-bottom:4px}
 .scene-actions{display:flex;align-items:center;gap:6px;margin-bottom:13px}
 .scene-actions .action-button{flex:1;min-width:0;margin-bottom:0}
+.scene-actions .scene-status{flex:1;font-size:12px;color:var(--muted)}
 .scene-actions .text-button{flex:none;white-space:nowrap}
 #scene-vocabulary{max-height:145px;overflow:auto}.scene-study{max-height:230px}.word-tabs{max-height:110px;overflow:auto}
 @media(max-width:1000px){.word-card .card-top{top:-18px}}

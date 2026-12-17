@@ -29,7 +29,16 @@ $('scene-select').onchange=e=>changeScene(e.target.value);
 function selectObject(id){hideHover();if(!id)return;if(quest){if(solved)return;if(id!==quest.object){toast('再观察一下，这还不是 '+quest.en);$('quest-hint').textContent='提示：'+quest.zh;return;}solved=true;learned.add(quest.id);persist();updateProgress();$('quest-hint').textContent='✓ 找对了！ '+quest.en+' · '+quest.zh;speak(quest.en);toast('记住了一个生活里的英语！');questTimer=setTimeout(nextQuest,1600);return;}const w=wordFor(id);if(w)showWord(w,true);else openEditor(null,id);}
 function showWord(w,autoplay=false){room.clearPreview();changeScene(OBJECTS[w.object].scene);selected=w.id;selectedObject=w.object;hideHover();$('word-card').hidden=false;$('word-card').scrollTop=0;$('object-name').textContent=SCENES[activeScene].name+' / '+OBJECTS[w.object].label;$('word-en').textContent=w.en;$('word-ipa').textContent=w.ipa||'';$('word-pos').textContent=w.pos||'';$('word-zh').textContent=w.zh;$('word-example').textContent=w.example||'给这个词添加一句属于你的例句。';$('word-translation').textContent=w.translation||'';$('learning-context').hidden=!w.context;$('word-context').textContent=w.context||'';$('word-note').hidden=!w.note;$('word-note').textContent=w.note||'';$('source-detail').hidden=!w.sourceExample;$('source-example').textContent=w.sourceExample||'';$('source-translation').textContent=w.sourceTranslation||'';$('source-name').textContent=w.source||'';$('source-detail').open=false;
  $('word-tabs').replaceChildren();for(const item of words.filter(x=>x.object===w.object)){const b=make('button','word-tab'+(item.id===w.id?' active':''),item.en);b.onclick=()=>showWord(item,true);$('word-tabs').append(b);}updateLearnButton();
- const interaction=describeWordInteraction(w);$('act').hidden=false;$('act').textContent=(interaction.kind==='gesture'||interaction.kind==='action'?'播放：':'查看：')+interaction.label;document.querySelector('.intro').style.opacity=innerWidth<650?'0':'.4';if(autoplay)playWord(w);}
+ const interaction=describeWordInteraction(w);
+ const canPreview=interaction.kind!=='context';
+ $('act').hidden=!canPreview;
+ $('scene-status').hidden=canPreview;
+ $('locate-object').textContent=canPreview?'定位物品':'定位关联物品';
+ const isMotion=interaction.kind==='gesture'||interaction.kind==='action';
+ $('act').textContent=canPreview?(isMotion?'播放：':'查看：')+interaction.label:'';
+ document.querySelector('.intro').style.opacity=innerWidth<650?'0':'.4';
+ if(autoplay&&canPreview)playWord(w);
+}
 function playWord(w){const result=room.action(w);if(result)toast(result);}
 $('locate-object').onclick=()=>{
  const word=words.find(w=>w.id===selected);

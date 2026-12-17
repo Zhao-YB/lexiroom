@@ -13,7 +13,8 @@ test('a shared character plays different motions for different active words',()=
 
 test('sharing a prop does not reuse an unrelated verb animation',()=>{
  assert.equal(describeWordInteraction({object:'mug',en:'drink'}).kind,'action');
- assert.equal(describeWordInteraction({object:'mug',en:'mug'}).kind,'card');
- assert.equal(describeWordInteraction({object:'dancer',en:'quiet',zh:'安静'}).kind,'card');
+ assert.equal(describeWordInteraction({object:'mug',en:'mug'}).kind,'object');
+ assert.deepEqual(describeWordInteraction({object:'sofa',en:'reluctant',zh:'不情愿的'}),{kind:'context'});
+ assert.equal(describeWordInteraction({object:'dancer',en:'quiet',zh:'安静'}).kind,'context');
  assert.notDeepEqual(describeWordInteraction({object:'living-glass',en:'coaster'}).point,describeWordInteraction({object:'living-glass',en:'condensation'}).point);
 });

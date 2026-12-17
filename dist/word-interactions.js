@@ -1,4 +1,7 @@
+import {OBJECTS,SEED_WORDS} from './vocabulary.js';
+
 // Rules describe reusable scene interactions. No imported wordbook data is bundled.
+const objectNames = new Set(SEED_WORDS.filter(word=>word.pos==='n.').map(word=>word.object+':'+word.en.toLowerCase()));
 const gestures = [
  ['madcap', '夸张舞步', /胡闹的|古怪疯狂/, 'dance'],
  ['stomp', '抬脚重落', /跺脚|重踩/, 'impact'],
@@ -40,9 +43,10 @@ export function describeWordInteraction(word) {
   if(gesture)return {kind:'gesture',effect:gesture[3],label:gesture[1]};
  }
  if(actions[key])return {kind:'action',label:actions[key]};
- if(key==='cookie:nibbley')return {kind:'detail',label:'观察饼干旁的小口咬声提示',point:[.54,.95,.5],effect:'crunch'};
+ if(key==='cookie:nibbley')return {kind:'detail',label:'茶点里的饼干',point:[.54,.95,.5]};
  if(details[key])return {kind:'detail',label:details[key][0],point:details[key][1]};
- return {kind:'card',label:'在场景中查看这个词的提示'};
+ if(objectNames.has(key))return {kind:'object',label:OBJECTS[word.object].label};
+ return {kind:'context'};
 }
 
 export function dancerPose(effect,t) {
